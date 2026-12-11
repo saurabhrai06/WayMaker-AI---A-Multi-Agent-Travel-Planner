@@ -7,7 +7,8 @@ from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel
-
+import nest_asyncio
+nest_asyncio.apply()
 from backend import run_travel_agent
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -89,4 +90,27 @@ async def travel_planner(request_data: TravelRequest):
                 "error": str(e)
             }
         )
- 
+
+
+
+@app.get("/health")
+async def health_check():
+    return {
+        "status": "ok",
+        "message": "AI Travel Planner API is running"
+    }
+
+
+@app.get("/favicon.ico")
+async def favicon():
+    return JSONResponse(content={})
+
+
+
+if __name__ == "__main__":
+    uvicorn.run(
+        "app:app",
+        host="127.0.0.1",
+        port=8000,
+        reload=True
+    )
